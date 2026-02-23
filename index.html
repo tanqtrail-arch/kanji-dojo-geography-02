@@ -1,0 +1,813 @@
+<!-- v1.0.0 - 漢字道場【地理編】 TRAIL Game Spec準拠 -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>漢字道場【地理編】</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f8f6f1;--bg2:#fff;--bg3:#f0ede5;
+  --text:#1a1a1a;--text2:#555;--text3:#888;
+  --primary:#e85d3a;--primary-light:#fff0ec;
+  --success:#22b573;--success-light:#e6f9f0;
+  --danger:#e53935;--danger-light:#ffeaea;
+  --accent:#f5a623;--accent-light:#fff8eb;
+  --blue:#4a90d9;--blue-light:#eaf2fb;
+  --purple:#8b5cf6;--purple-light:#f3edff;
+  --shadow:0 2px 8px rgba(0,0,0,.08);
+  --shadow2:0 4px 16px rgba(0,0,0,.10);
+  --radius:12px;--radius-sm:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  font-family:'Noto Sans JP',system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;overflow-x:hidden;
+}
+.app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;}
+.screen{display:none !important;}.screen.active{display:flex !important;flex-direction:column;}
+
+/* ── KEYFRAMES ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes celebrate{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes confetti{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(100vh) rotate(720deg)}}
+@keyframes combo-pop{0%{transform:scale(1)}50%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 5px rgba(232,93,58,.3)}50%{box-shadow:0 0 20px rgba(232,93,58,.5)}}
+@keyframes flipReveal{0%{transform:rotateY(90deg);opacity:0}100%{transform:rotateY(0);opacity:1}}
+
+/* ── COMMON ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+  border:none;border-radius:var(--radius);cursor:pointer;
+  font-family:inherit;font-weight:700;font-size:.95rem;
+  padding:.75rem 1.5rem;min-height:44px;min-width:44px;
+  transition:transform .15s,box-shadow .15s,background .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:active{transform:scale(.96);}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:var(--shadow);}
+.btn-primary:hover{box-shadow:var(--shadow2);}
+.btn-outline{background:var(--bg2);color:var(--text);border:2px solid #ddd;box-shadow:var(--shadow);}
+.btn-ghost{background:transparent;color:var(--text2);}
+.btn-success{background:var(--success);color:#fff;}
+.btn-danger-soft{background:var(--danger-light);color:var(--danger);}
+.btn-block{width:100%;}
+.btn-lg{font-size:1.1rem;padding:.9rem 1.8rem;}
+
+.badge{display:inline-flex;align-items:center;gap:.25rem;padding:.25rem .65rem;border-radius:20px;font-size:.75rem;font-weight:700;}
+.badge-alt{background:var(--accent-light);color:#b8860b;}
+.badge-combo{background:var(--purple-light);color:var(--purple);}
+.badge-acc{background:var(--blue-light);color:var(--blue);}
+
+.card{background:var(--bg2);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.2rem;}
+
+.back-link{display:inline-flex;align-items:center;gap:.3rem;background:none;border:none;color:var(--text3);font-size:.85rem;cursor:pointer;padding:.3rem 0;font-family:inherit;}
+
+.progress-bar{height:8px;background:#e8e5dd;border-radius:4px;overflow:hidden;position:relative;}
+.progress-fill{height:100%;border-radius:4px;transition:width .4s ease;}
+
+.alt-display{position:fixed;top:12px;right:12px;z-index:50;display:flex;align-items:center;gap:.3rem;background:var(--accent-light);border:2px solid var(--accent);border-radius:20px;padding:.3rem .7rem;font-size:.8rem;font-weight:700;color:#b8860b;box-shadow:var(--shadow);animation:fadeUp .3s ease;}
+
+/* ── HOME ── */
+#home{padding:1.5rem 1.2rem 3rem;gap:1rem;align-items:stretch;}
+.home-hero{text-align:center;padding:1.5rem 0 .5rem;animation:fadeUp .4s ease;}
+.home-title{font-size:2rem;font-weight:900;letter-spacing:.08em;color:var(--text);}
+.home-badge{display:inline-block;font-size:1rem;font-weight:900;color:var(--primary);background:var(--primary-light);padding:.2rem .8rem;border-radius:var(--radius-sm);margin-top:.3rem;letter-spacing:.1em;}
+.home-sub{font-size:.75rem;color:var(--text3);margin-top:.4rem;letter-spacing:.05em;}
+
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;animation:fadeUp .4s .05s ease both;}
+.stat-card{text-align:center;padding:.7rem .4rem;}
+.stat-num{font-size:1.4rem;font-weight:900;color:var(--text);}
+.stat-label{font-size:.65rem;color:var(--text3);margin-top:.1rem;}
+
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;animation:fadeUp .4s .1s ease both;}
+.cat-card{padding:1rem .8rem;text-align:center;cursor:pointer;transition:transform .18s,box-shadow .18s;border:2px solid transparent;}
+.cat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow2);}
+.cat-card:active{transform:scale(.97);}
+.cat-icon{font-size:1.8rem;display:block;}
+.cat-name{font-weight:900;font-size:.95rem;margin-top:.3rem;color:var(--text);}
+.cat-count{font-size:.7rem;color:var(--text3);margin-top:.15rem;}
+.cat-progress{margin-top:.5rem;}
+.cat-progress .progress-fill{background:var(--primary);}
+
+.weak-section{animation:fadeUp .4s .15s ease both;}
+.weak-header{font-size:.72rem;font-weight:700;color:var(--text3);margin-bottom:.5rem;letter-spacing:.08em;}
+.weak-tags{display:flex;flex-wrap:wrap;gap:.35rem;}
+.weak-tag{background:var(--danger-light);color:var(--danger);font-size:.8rem;font-weight:700;padding:.2rem .55rem;border-radius:var(--radius-sm);}
+.weak-empty{font-size:.8rem;color:var(--text3);font-style:italic;}
+
+/* ── MODE ── */
+#mode-screen{padding:1.5rem 1.2rem 3rem;gap:1rem;}
+.mode-list{display:flex;flex-direction:column;gap:.7rem;}
+.mode-card{display:flex;align-items:center;gap:.9rem;cursor:pointer;transition:transform .18s;border:2px solid transparent;}
+.mode-card:hover{transform:translateX(4px);border-color:var(--primary);}
+.mode-card:active{transform:scale(.98);}
+.mode-icon{font-size:1.6rem;flex-shrink:0;width:44px;text-align:center;}
+.mode-info{flex:1;}
+.mode-name{font-weight:900;font-size:.95rem;color:var(--text);}
+.mode-desc{font-size:.72rem;color:var(--text3);margin-top:.15rem;}
+
+/* ── REGION / LEVEL ── */
+#region-screen,#level-screen{padding:1.5rem 1.2rem 3rem;gap:1rem;}
+.region-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+.region-card{display:flex;align-items:center;gap:.5rem;cursor:pointer;padding:.7rem .8rem;transition:transform .15s;border:2px solid transparent;}
+.region-card:hover{border-color:var(--primary);transform:translateX(3px);}
+.region-card.all{grid-column:1/-1;justify-content:center;}
+.region-icon{font-size:1rem;}.region-name{font-weight:700;font-size:.85rem;}.region-count{font-size:.65rem;color:var(--text3);}
+
+.level-list{display:flex;flex-direction:column;gap:.7rem;}
+.level-card{display:flex;align-items:center;gap:.9rem;cursor:pointer;padding:1rem;transition:transform .18s;border:2px solid transparent;}
+.level-card:hover{transform:translateX(4px);border-color:var(--primary);}
+.level-stars{font-size:1rem;flex-shrink:0;}.level-info{flex:1;}.level-name{font-weight:900;font-size:.95rem;}.level-desc{font-size:.72rem;color:var(--text3);margin-top:.1rem;}.level-count{font-size:.68rem;color:var(--text3);margin-top:.1rem;}
+.level-card.weak-card{border-color:var(--danger-light);}
+.level-card.weak-card .level-name{color:var(--danger);}
+
+/* ── QUIZ ── */
+#quiz-screen{padding:1rem 1.2rem 1.5rem;gap:.8rem;align-items:stretch;}
+.quiz-top{display:flex;align-items:center;gap:.6rem;}
+.quit-x{background:none;border:none;font-size:1.3rem;color:var(--text3);cursor:pointer;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;}
+.quiz-progress{flex:1;}
+.quiz-prog-text{display:flex;justify-content:space-between;font-size:.7rem;color:var(--text3);margin-bottom:.25rem;}
+.quiz-prog-bar .progress-fill{background:var(--primary);}
+.quiz-score{font-weight:900;font-size:.85rem;color:var(--text);white-space:nowrap;}
+
+.q-card{padding:1.5rem 1.2rem;text-align:center;animation:popIn .25s ease;}
+.q-mode-tag{display:inline-block;font-size:.65rem;font-weight:700;color:#fff;padding:.15rem .5rem;border-radius:4px;margin-bottom:.5rem;}
+.q-mode-tag.kanji-tag{background:var(--primary);}.q-mode-tag.read-tag{background:var(--blue);}
+.q-cat-label{font-size:.65rem;color:var(--text3);letter-spacing:.15em;margin-bottom:.6rem;}
+.q-main-text{font-size:clamp(2rem,8vw,3rem);font-weight:900;color:var(--text);line-height:1.2;margin-bottom:.4rem;}
+.q-hint-text{font-size:.78rem;color:var(--text2);margin-bottom:.3rem;}
+.q-accuracy-text{font-size:.68rem;color:var(--text3);}
+.q-combo{display:inline-block;font-size:.75rem;font-weight:900;color:var(--purple);animation:combo-pop .3s ease;}
+
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+.choice{padding:.9rem .6rem;font-family:inherit;font-size:clamp(.95rem,3.2vw,1.15rem);font-weight:700;color:var(--text);background:var(--bg2);border:2.5px solid #ddd;border-radius:var(--radius);cursor:pointer;transition:border-color .15s,transform .15s,background .15s;min-height:52px;line-height:1.3;}
+.choice:hover:not(:disabled){border-color:var(--primary);transform:scale(1.02);}
+.choice:active:not(:disabled){transform:scale(.97);}
+.choice:disabled{cursor:default;}
+.choice.correct{background:var(--success-light);border-color:var(--success);color:var(--success);animation:celebrate .35s ease;}
+.choice.wrong{background:var(--danger-light);border-color:var(--danger);color:var(--danger);animation:shake .35s ease;}
+.choice.reveal{border-color:var(--success);color:var(--success);background:var(--success-light);}
+
+/* ── FLASH ── */
+#flash-screen{padding:1rem 1.2rem 1.5rem;gap:.8rem;align-items:stretch;}
+.flash-top{display:flex;align-items:center;gap:.6rem;}
+.flash-progress{flex:1;text-align:center;font-size:.8rem;color:var(--text3);font-weight:700;}
+.flash-score-disp{font-size:.82rem;font-weight:700;color:var(--success);white-space:nowrap;}
+.flash-card-wrap{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;transition:box-shadow .2s;padding:1.5rem;}
+.flash-card-wrap:hover{box-shadow:var(--shadow2);}
+.flash-kana{font-size:1.3rem;color:var(--text2);margin-bottom:.8rem;letter-spacing:.12em;}
+.flash-kanji{font-size:clamp(2.8rem,11vw,4rem);font-weight:900;color:var(--text);line-height:1;margin-bottom:.5rem;animation:flipReveal .35s ease;}
+.flash-hint{font-size:.78rem;color:var(--text3);margin-top:.3rem;}
+.flash-tap-hint{font-size:.75rem;color:var(--primary);margin-top:1rem;animation:fadeUp 1s ease infinite alternate;}
+.flash-acc{font-size:.68rem;color:var(--text3);margin-top:.4rem;}
+.flash-btns{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;}
+
+/* ── REVIEW OVERLAY ── */
+#review-overlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:1.5rem;}
+#review-overlay.show{display:flex;flex-direction:column;align-items:center;gap:1rem;}
+.review-card{max-width:380px;width:100%;padding:1.8rem;text-align:center;animation:popIn .3s ease;}
+.rv-label{font-size:.72rem;font-weight:700;color:var(--danger);letter-spacing:.15em;margin-bottom:.6rem;}
+.rv-kana{font-size:1rem;color:var(--text3);margin-bottom:.3rem;}
+.rv-kanji{font-size:clamp(2.8rem,11vw,4rem);font-weight:900;color:var(--text);line-height:1;margin-bottom:.4rem;display:inline-block;}
+.rv-hint{font-size:.75rem;color:var(--text3);margin-bottom:1rem;}
+.rv-instruct{font-size:.82rem;color:var(--text2);padding:.6rem;margin-bottom:1rem;border-top:1px solid #eee;border-bottom:1px solid #eee;line-height:1.7;}
+.rv-instruct strong{color:var(--primary);font-weight:900;}
+.rv-skip{background:none;border:none;color:var(--text3);font-size:.75rem;cursor:pointer;text-decoration:underline;}
+
+/* ── RESULT ── */
+#result-screen{padding:1.5rem 1.2rem 3rem;gap:1rem;align-items:stretch;}
+.res-title{text-align:center;font-size:1.6rem;font-weight:900;color:var(--text);animation:fadeUp .3s ease;}
+.res-sub{text-align:center;font-size:.78rem;color:var(--text3);}
+.score-ring-area{display:flex;flex-direction:column;align-items:center;gap:.4rem;animation:fadeUp .3s .1s ease both;}
+.score-ring{width:140px;height:140px;position:relative;}
+.score-ring svg{transform:rotate(-90deg);}
+.sr-bg{fill:none;stroke:#e8e5dd;stroke-width:10;}.sr-fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1);}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.sc-num{font-size:2.2rem;font-weight:900;}.sc-denom{font-size:.75rem;color:var(--text3);}.sc-pct{font-size:.9rem;font-weight:700;margin-top:.1rem;}
+.res-badges{display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap;animation:fadeUp .3s .15s ease both;}
+.res-perfect{display:inline-block;background:var(--accent);color:#fff;font-weight:900;font-size:.9rem;padding:.4rem 1rem;border-radius:var(--radius-sm);animation:celebrate .5s ease;}
+.res-wrong-section{animation:fadeUp .3s .2s ease both;}
+.res-wrong-title{font-size:.72rem;font-weight:700;color:var(--text3);margin-bottom:.5rem;}
+.res-wrong-list{display:flex;flex-wrap:wrap;gap:.35rem;}
+.res-wrong-item{background:var(--danger-light);color:var(--danger);font-size:.82rem;font-weight:700;padding:.2rem .55rem;border-radius:var(--radius-sm);display:flex;gap:.2rem;align-items:center;}
+.res-actions{display:flex;flex-direction:column;gap:.5rem;animation:fadeUp .3s .25s ease both;}
+
+@media(max-width:380px){.cat-grid{grid-template-columns:1fr;}.region-grid{grid-template-columns:1fr;}.region-card.all{grid-column:1;}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="alt-display" id="alt-display" style="display:none">🪙 <span id="alt-num">0</span> ALT</div>
+<!-- HOME -->
+<div id="home" class="screen active">
+<div class="home-hero">
+  <div class="home-title">漢字道場</div>
+  <div class="home-badge">地理編</div>
+  <div class="home-sub">TRAIL ─ 全188問 × 3モード</div>
+</div>
+<div class="stats-grid">
+  <div class="stat-card card"><div class="stat-num" id="h-tc">0</div><div class="stat-label">正解数</div></div>
+  <div class="stat-card card"><div class="stat-num" id="h-acc">—</div><div class="stat-label">正答率</div></div>
+  <div class="stat-card card"><div class="stat-num" id="h-wc">0</div><div class="stat-label">苦手字</div></div>
+</div>
+<div class="cat-grid">
+  <div class="cat-card card" onclick="selectCat('prefecture')"><span class="cat-icon">🗾</span><div class="cat-name">都道府県</div><div class="cat-count">47問</div><div class="cat-progress"><div class="progress-bar"><div class="progress-fill" id="pb-prefecture" style="width:0%"></div></div></div></div>
+  <div class="cat-card card" onclick="selectCat('mountain')"><span class="cat-icon">🏔️</span><div class="cat-name">山・山脈</div><div class="cat-count">47問</div><div class="cat-progress"><div class="progress-bar"><div class="progress-fill" id="pb-mountain" style="width:0%"></div></div></div></div>
+  <div class="cat-card card" onclick="selectCat('river')"><span class="cat-icon">🌊</span><div class="cat-name">川・河川</div><div class="cat-count">47問</div><div class="cat-progress"><div class="progress-bar"><div class="progress-fill" id="pb-river" style="width:0%"></div></div></div></div>
+  <div class="cat-card card" onclick="selectCat('plain')"><span class="cat-icon">🌾</span><div class="cat-name">平野・盆地</div><div class="cat-count">47問</div><div class="cat-progress"><div class="progress-bar"><div class="progress-fill" id="pb-plain" style="width:0%"></div></div></div></div>
+</div>
+<div class="weak-section card">
+  <div class="weak-header">📝 苦手リスト</div>
+  <div class="weak-tags" id="h-weak"><span class="weak-empty">まだ記録なし。問題をといてみよう！</span></div>
+</div>
+</div>
+
+<!-- MODE -->
+<div id="mode-screen" class="screen">
+<button class="back-link" onclick="goHome()">← もどる</button>
+<div class="screen-title" style="text-align:center;font-size:1.2rem;font-weight:900;letter-spacing:.1em;" id="mode-title">モードを選ぼう</div>
+<div class="screen-sub" style="text-align:center;font-size:.78rem;color:var(--text3);" id="mode-sub"></div>
+<div class="mode-list">
+  <div class="mode-card card" onclick="selectMode('kanji')"><div class="mode-icon">✍️</div><div class="mode-info"><div class="mode-name">漢字選択モード</div><div class="mode-desc">読みを見て、正しい漢字を4択から選ぶ</div></div></div>
+  <div class="mode-card card" onclick="selectMode('reading')"><div class="mode-icon">📖</div><div class="mode-info"><div class="mode-name">読みモード</div><div class="mode-desc">漢字を見て、正しい読みを4択から選ぶ</div></div></div>
+  <div class="mode-card card" onclick="selectMode('flash')"><div class="mode-icon">⚡</div><div class="mode-info"><div class="mode-name">フラッシュモード</div><div class="mode-desc">読みから漢字を思い出す。覚えた／まだ で自己申告</div></div></div>
+</div>
+</div>
+
+<!-- REGION -->
+<div id="region-screen" class="screen">
+<button class="back-link" onclick="show('mode-screen')">← もどる</button>
+<div style="text-align:center;font-size:1.2rem;font-weight:900;">地方を選ぼう</div>
+<div style="text-align:center;font-size:.75rem;color:var(--text3);">全国 or 地方をしぼって練習</div>
+<div class="region-grid" id="region-grid"></div>
+</div>
+
+<!-- LEVEL -->
+<div id="level-screen" class="screen">
+<button class="back-link" onclick="goBackFromLevel()">← もどる</button>
+<div style="text-align:center;font-size:1.2rem;font-weight:900;" id="level-title">レベルを選ぼう</div>
+<div style="text-align:center;font-size:.75rem;color:var(--text3);" id="level-sub"></div>
+<div class="level-list">
+  <div class="level-card card" onclick="startGame(1)"><span class="level-stars">⭐</span><div class="level-info"><div class="level-name">ビギナー</div><div class="level-desc">よく知ってる・読みやすい漢字</div><div class="level-count" id="lv1-count"></div></div></div>
+  <div class="level-card card" onclick="startGame(2)"><span class="level-stars">⭐⭐</span><div class="level-info"><div class="level-name">ミドル</div><div class="level-desc">少しむずかしい・ひっかかりやすい</div><div class="level-count" id="lv2-count"></div></div></div>
+  <div class="level-card card" onclick="startGame(3)"><span class="level-stars">⭐⭐⭐</span><div class="level-info"><div class="level-name">チャレンジ</div><div class="level-desc">中学入試レベル・本気の漢字</div><div class="level-count" id="lv3-count"></div></div></div>
+  <div class="level-card card weak-card" onclick="startGame(0)"><span class="level-stars">🎯</span><div class="level-info"><div class="level-name">苦手だけ</div><div class="level-desc">間違えた漢字を集中練習</div><div class="level-count" id="weak-lv"></div></div></div>
+  <div class="level-card card" onclick="startGame(-1)"><span class="level-stars">🔥</span><div class="level-info"><div class="level-name">全レベル</div><div class="level-desc">すべての問題からランダム出題</div><div class="level-count" id="all-lv"></div></div></div>
+</div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz-screen" class="screen">
+<div class="quiz-top">
+  <button class="quit-x" onclick="confirmQuit()" aria-label="やめる">✕</button>
+  <div class="quiz-progress">
+    <div class="quiz-prog-text"><span id="q-cur">問1</span><span id="q-tot">/ 10問</span></div>
+    <div class="progress-bar quiz-prog-bar"><div class="progress-fill" id="q-prog" style="width:0%"></div></div>
+  </div>
+  <div class="quiz-score" id="q-score">0pt</div>
+</div>
+<div class="q-card card" id="q-card">
+  <div class="q-mode-tag" id="q-mode-tag"></div>
+  <div class="q-cat-label" id="q-cat"></div>
+  <div class="q-main-text" id="q-main">—</div>
+  <div class="q-hint-text" id="q-hint"></div>
+  <div class="q-accuracy-text" id="q-acc"></div>
+  <div class="q-combo" id="q-combo" style="display:none"></div>
+</div>
+<div class="choices" id="choices"></div>
+</div>
+
+<!-- FLASH -->
+<div id="flash-screen" class="screen">
+<div class="flash-top">
+  <button class="quit-x" onclick="confirmQuit()" aria-label="やめる">✕</button>
+  <div class="flash-progress" id="fl-counter">1 / 10</div>
+  <div class="flash-score-disp" id="fl-score">覚えた: 0</div>
+</div>
+<div class="flash-card-wrap card" id="fl-card" onclick="revealFlash()">
+  <div class="q-mode-tag" style="background:var(--purple)">⚡ フラッシュ</div>
+  <div class="flash-kana" id="fl-kana"></div>
+  <div class="flash-kanji" id="fl-kanji" style="display:none"></div>
+  <div class="flash-hint" id="fl-hint"></div>
+  <div class="flash-acc" id="fl-acc"></div>
+  <div class="flash-tap-hint" id="fl-tap">👆 タップして漢字を表示</div>
+</div>
+<div class="flash-btns" id="fl-btns" style="display:none">
+  <button class="btn btn-danger-soft btn-lg" onclick="flashAnswer(false)">😣 まだ</button>
+  <button class="btn btn-success btn-lg" onclick="flashAnswer(true)">✅ 覚えた</button>
+</div>
+</div>
+
+<!-- REVIEW -->
+<div id="review-overlay">
+<div class="review-card card">
+  <div class="rv-label">✕ まちがい ─ 正解はこれ</div>
+  <div class="rv-kana" id="rv-kana"></div>
+  <div class="rv-kanji" id="rv-kanji"></div>
+  <div class="rv-hint" id="rv-hint"></div>
+  <div class="rv-instruct">この漢字を<strong>ノートや空中で書いて</strong>みよう！<br>書けたら下のボタンを押してね。</div>
+  <button class="btn btn-primary btn-block" onclick="closeReview()">✏️ 書けた！ 次へ進む</button>
+</div>
+<button class="rv-skip" onclick="closeReview()">書かないでスキップ</button>
+</div>
+
+<!-- RESULT -->
+<div id="result-screen" class="screen">
+<div class="res-title" id="res-title">結果発表</div>
+<div class="res-sub" id="res-sub"></div>
+<div class="score-ring-area">
+  <div class="score-ring"><svg width="140" height="140"><circle class="sr-bg" cx="70" cy="70" r="58"/><circle class="sr-fill" id="sr-fill" cx="70" cy="70" r="58" stroke-dasharray="365" stroke-dashoffset="365"/></svg><div class="score-center"><div class="sc-num" id="sc-num">0</div><div class="sc-denom" id="sc-denom">/ 0問</div><div class="sc-pct" id="sc-pct">0%</div></div></div>
+  <div class="res-badges" id="res-badges"></div>
+</div>
+<div id="res-perfect-wrap"></div>
+<div class="res-wrong-section card" id="wrong-sec" style="display:none">
+  <div class="res-wrong-title">📝 まちがえた漢字</div>
+  <div class="res-wrong-list" id="wrong-list"></div>
+</div>
+<div class="res-actions">
+  <button class="btn btn-primary btn-block" id="retry-btn" onclick="retryWrong()">🎯 まちがいだけもう一度</button>
+  <button class="btn btn-outline btn-block" onclick="startGame(GS.level)">🔄 同じ設定でもう一度</button>
+  <button class="btn btn-ghost btn-block" onclick="goHome()">🏠 ホームへもどる</button>
+</div>
+</div>
+
+</div><!-- .app -->
+<script>
+const ITEMS={
+prefecture:[
+{k:"北海道",r:"ほっかいどう",rg:"北海道地方",lv:1,h:"日本最北の都道府県",d:["北回道","北海堂","北浬道"]},
+{k:"青森県",r:"あおもりけん",rg:"東北地方",lv:1,h:"本州最北端・リンゴで有名",d:["清森県","青杜県","蒼森県"]},
+{k:"岩手県",r:"いわてけん",rg:"東北地方",lv:2,h:"東北最大の面積",d:["巌手県","岩才県","石手県"]},
+{k:"宮城県",r:"みやぎけん",rg:"東北地方",lv:1,h:"仙台市が県庁所在地",d:["宮域県","官城県","宮成県"]},
+{k:"秋田県",r:"あきたけん",rg:"東北地方",lv:2,h:"日本海側・なまはげで有名",d:["秋畑県","秋由県","秋甲県"]},
+{k:"山形県",r:"やまがたけん",rg:"東北地方",lv:2,h:"さくらんぼ日本一",d:["山刑県","山型県","山彩県"]},
+{k:"福島県",r:"ふくしまけん",rg:"東北地方",lv:2,h:"東北最南部・会津藩で有名",d:["祉島県","福嶋県","福鳥県"]},
+{k:"茨城県",r:"いばらきけん",rg:"関東地方",lv:3,h:"納豆・筑波山が有名",d:["苺城県","莢城県","茅城県"]},
+{k:"栃木県",r:"とちぎけん",rg:"関東地方",lv:3,h:"日光東照宮・いちご日本一",d:["橡木県","桃木県","柏木県"]},
+{k:"群馬県",r:"ぐんまけん",rg:"関東地方",lv:2,h:"内陸・草津温泉が有名",d:["郡馬県","群島県","郡島県"]},
+{k:"埼玉県",r:"さいたまけん",rg:"関東地方",lv:3,h:"東京に隣接・荒川が流れる",d:["崎玉県","琦玉県","碕玉県"]},
+{k:"千葉県",r:"ちばけん",rg:"関東地方",lv:1,h:"成田空港・落花生が有名",d:["千業県","干葉県","千英県"]},
+{k:"東京都",r:"とうきょうと",rg:"関東地方",lv:1,h:"日本の首都",d:["束京都","東亰都","東鏡都"]},
+{k:"神奈川県",r:"かながわけん",rg:"関東地方",lv:2,h:"横浜市・鎌倉が有名",d:["神余川県","神奈河県","紳奈川県"]},
+{k:"新潟県",r:"にいがたけん",rg:"中部地方",lv:2,h:"コシヒカリ・日本海側最大",d:["新淘県","新渇県","新瀉県"]},
+{k:"富山県",r:"とやまけん",rg:"中部地方",lv:2,h:"立山連峰・富山湾の魚が有名",d:["冨山県","宮山県","富出県"]},
+{k:"石川県",r:"いしかわけん",rg:"中部地方",lv:2,h:"金沢市・加賀百万石",d:["石河県","右川県","岩川県"]},
+{k:"福井県",r:"ふくいけん",rg:"中部地方",lv:2,h:"日本海側・越前がにが有名",d:["祉井県","福丼県","福升県"]},
+{k:"山梨県",r:"やまなしけん",rg:"中部地方",lv:3,h:"富士山の北側・ぶどうが日本一",d:["山棃県","山利県","山型県"]},
+{k:"長野県",r:"ながのけん",rg:"中部地方",lv:1,h:"内陸・日本アルプスに囲まれる",d:["長埜県","張野県","長里県"]},
+{k:"岐阜県",r:"ぎふけん",rg:"中部地方",lv:3,h:"合掌造り・飛騨が有名",d:["枝阜県","技阜県","岐旱県"]},
+{k:"静岡県",r:"しずおかけん",rg:"中部地方",lv:1,h:"富士山南側・お茶が有名",d:["静罔県","清岡県","靖岡県"]},
+{k:"愛知県",r:"あいちけん",rg:"中部地方",lv:1,h:"名古屋市・トヨタの本社",d:["愛智県","変知県","愛和県"]},
+{k:"三重県",r:"みえけん",rg:"近畿地方",lv:3,h:"伊勢神宮・真珠が有名",d:["三垂県","三亘県","三量県"]},
+{k:"滋賀県",r:"しがけん",rg:"近畿地方",lv:3,h:"琵琶湖がある",d:["慈賀県","茲賀県","孳賀県"]},
+{k:"京都府",r:"きょうとふ",rg:"近畿地方",lv:1,h:"千年の都・寺社が多い",d:["亰都府","京掌府","京堵府"]},
+{k:"大阪府",r:"おおさかふ",rg:"近畿地方",lv:1,h:"たこ焼き・商業の都",d:["大坂府","太阪府","大板府"]},
+{k:"兵庫県",r:"ひょうごけん",rg:"近畿地方",lv:2,h:"神戸市・六甲山がある",d:["兵厨県","兵揭県","兵倉県"]},
+{k:"奈良県",r:"ならけん",rg:"近畿地方",lv:2,h:"大仏・シカが有名",d:["余良県","柰良県","奈邑県"]},
+{k:"和歌山県",r:"わかやまけん",rg:"近畿地方",lv:3,h:"みかん・梅が日本一",d:["和哥山県","和詠山県","和歌出県"]},
+{k:"鳥取県",r:"とっとりけん",rg:"中国地方",lv:3,h:"砂丘・日本最小人口",d:["烏取県","鳥哦県","鳥収県"]},
+{k:"島根県",r:"しまねけん",rg:"中国地方",lv:3,h:"出雲大社がある",d:["嶋根県","島眼県","鳥根県"]},
+{k:"岡山県",r:"おかやまけん",rg:"中国地方",lv:1,h:"晴れの国・桃が有名",d:["剛山県","罔山県","岡出県"]},
+{k:"広島県",r:"ひろしまけん",rg:"中国地方",lv:1,h:"平和記念公園・牡蠣が有名",d:["広嶋県","廣島県","拡島県"]},
+{k:"山口県",r:"やまぐちけん",rg:"中国地方",lv:2,h:"本州最西端・ふく料理",d:["山囗県","峰口県","山叩県"]},
+{k:"徳島県",r:"とくしまけん",rg:"四国地方",lv:3,h:"阿波おどり・吉野川",d:["得島県","徳嶋県","悳島県"]},
+{k:"香川県",r:"かがわけん",rg:"四国地方",lv:2,h:"うどん県・面積最小",d:["薫川県","香河県","杳川県"]},
+{k:"愛媛県",r:"えひめけん",rg:"四国地方",lv:3,h:"みかん・松山城",d:["愛嬪県","愛婢県","愛煤県"]},
+{k:"高知県",r:"こうちけん",rg:"四国地方",lv:2,h:"カツオ・坂本龍馬の出身地",d:["高智県","高和県","高地県"]},
+{k:"福岡県",r:"ふくおかけん",rg:"九州・沖縄地方",lv:1,h:"博多・ラーメンが有名",d:["祉岡県","福罔県","福剛県"]},
+{k:"佐賀県",r:"さがけん",rg:"九州・沖縄地方",lv:2,h:"有田焼・伊万里焼の産地",d:["左賀県","佐宝県","位賀県"]},
+{k:"長崎県",r:"ながさきけん",rg:"九州・沖縄地方",lv:2,h:"出島・軍艦島が有名",d:["長埜崎県","張崎県","長碕県"]},
+{k:"熊本県",r:"くまもとけん",rg:"九州・沖縄地方",lv:1,h:"阿蘇山・くまモン",d:["態本県","裊本県","熊末県"]},
+{k:"大分県",r:"おおいたけん",rg:"九州・沖縄地方",lv:2,h:"温泉日本一・別府",d:["太分県","犬分県","大份県"]},
+{k:"宮崎県",r:"みやざきけん",rg:"九州・沖縄地方",lv:2,h:"日向灘・チキン南蛮",d:["宮埼県","官崎県","宮碕県"]},
+{k:"鹿児島県",r:"かごしまけん",rg:"九州・沖縄地方",lv:3,h:"桜島・薩摩藩",d:["鹿児嶋県","麁児島県","鹿皃島県"]},
+{k:"沖縄県",r:"おきなわけん",rg:"九州・沖縄地方",lv:2,h:"日本最南端・珊瑚礁",d:["沖縮県","沖紺県","冲縄県"]},
+],
+mountain:[
+{k:"富士山",r:"ふじさん",lv:1,h:"静岡・山梨。日本最高峰3776m",d:["冨士山","富士岳","富土山"]},
+{k:"阿蘇山",r:"あそさん",lv:1,h:"熊本。世界最大級のカルデラ",d:["何蘇山","阿曾山","阿蘇岳"]},
+{k:"桜島",r:"さくらじま",lv:1,h:"鹿児島。現在も噴火する活火山",d:["桜嶋","桜鳥","枝島"]},
+{k:"大雪山",r:"たいせつざん",lv:1,h:"北海道最高峰。紅葉が有名",d:["太雪山","大雲山","大雪岳"]},
+{k:"比叡山",r:"ひえいざん",lv:1,h:"京都・滋賀。延暦寺がある",d:["比叡岳","比較山","比鋭山"]},
+{k:"浅間山",r:"あさまやま",lv:1,h:"長野・群馬県境の活火山",d:["淺間山","浅問山","浅間岳"]},
+{k:"蔵王山",r:"ざおうさん",lv:1,h:"宮城・山形。樹氷で有名",d:["臧王山","蔵皇山","蔵往山"]},
+{k:"筑波山",r:"つくばさん",lv:1,h:"茨城。西の富士、東の筑波",d:["築波山","筑荻山","筑波岳"]},
+{k:"六甲山",r:"ろっこうさん",lv:1,h:"兵庫。神戸の夜景で有名",d:["六紅山","陸甲山","六甲岳"]},
+{k:"白山",r:"はくさん",lv:1,h:"石川。日本三名山のひとつ",d:["伯山","臼山","白岳"]},
+{k:"岩木山",r:"いわきさん",lv:1,h:"青森。津軽富士とよばれる",d:["岩城山","石木山","巌木山"]},
+{k:"立山",r:"たてやま",lv:1,h:"富山。北アルプスの名峰",d:["立出","竜山","建山"]},
+{k:"御嶽山",r:"おんたけさん",lv:2,h:"長野・岐阜。3067mの火山",d:["御岳山","御獄山","御嵩山"]},
+{k:"八甲田山",r:"はっこうださん",lv:2,h:"青森。スキーと温泉の名所",d:["八紅田山","八甲田岳","八合田山"]},
+{k:"鳥海山",r:"ちょうかいさん",lv:2,h:"山形・秋田。出羽富士",d:["鳥海岳","鳥貝山","烏海山"]},
+{k:"月山",r:"がっさん",lv:2,h:"山形。出羽三山のひとつ",d:["日山","明山","月岳"]},
+{k:"大山",r:"だいせん",lv:2,h:"鳥取。中国地方最高峰",d:["大仙","台山","犬山"]},
+{k:"那須岳",r:"なすだけ",lv:2,h:"栃木。温泉と高原で有名",d:["奈須岳","名須岳","那洲岳"]},
+{k:"谷川岳",r:"たにがわだけ",lv:2,h:"群馬・新潟。ロッククライミング",d:["谷河岳","渓川岳","谷皮岳"]},
+{k:"八ヶ岳",r:"やつがたけ",lv:2,h:"長野・山梨。高原リゾート",d:["八ヵ岳","八ヶ峰","八ケ岳"]},
+{k:"穂高岳",r:"ほたかだけ",lv:2,h:"長野・岐阜。北アルプス最高峰",d:["穗高岳","稲高岳","穂高峰"]},
+{k:"霧島山",r:"きりしまやま",lv:2,h:"宮崎・鹿児島。天孫降臨の地",d:["霧嶋山","切島山","霧島岳"]},
+{k:"恐山",r:"おそれざん",lv:2,h:"青森。日本三大霊場のひとつ",d:["恐岳","怖山","恐出"]},
+{k:"男体山",r:"なんたいさん",lv:2,h:"栃木。日光・中禅寺湖のそば",d:["男体岳","男休山","男対山"]},
+{k:"利尻山",r:"りしりざん",lv:2,h:"北海道。利尻島にそびえる",d:["利尻岳","利尻出","理尻山"]},
+{k:"十勝岳",r:"とかちだけ",lv:2,h:"北海道中央部。活火山",d:["十勝山","十勝峰","土勝岳"]},
+{k:"白根山",r:"しらねさん",lv:2,h:"群馬。草津温泉の近く",d:["白根岳","臼根山","白嶺山"]},
+{k:"伊吹山",r:"いぶきやま",lv:2,h:"滋賀・岐阜。積雪記録の山",d:["伊吹岳","伊咲山","位吹山"]},
+{k:"磐梯山",r:"ばんだいさん",lv:3,h:"福島。猪苗代湖近くの火山",d:["盤梯山","磐带山","磐帯山"]},
+{k:"槍ヶ岳",r:"やりがたけ",lv:3,h:"長野・岐阜。北アルプスの鋭峰",d:["鎗ヶ岳","槍ヵ岳","槍ヶ峰"]},
+{k:"飛騨山脈",r:"ひださんみゃく",lv:3,h:"北アルプスとも呼ぶ",d:["飛田山脈","飛騨山系","飛騨山地"]},
+{k:"木曽山脈",r:"きそさんみゃく",lv:3,h:"長野。中央アルプスとも呼ぶ",d:["木祖山脈","木曾山脈","木曽山系"]},
+{k:"赤石山脈",r:"あかいしさんみゃく",lv:3,h:"南アルプスとも呼ぶ",d:["赤岩山脈","赤石山系","赤石山地"]},
+{k:"奥羽山脈",r:"おううさんみゃく",lv:3,h:"東北を南北に縦断する山脈",d:["奥宇山脈","奧羽山脈","奥羽山系"]},
+{k:"日高山脈",r:"ひだかさんみゃく",lv:3,h:"北海道中東部。えりも岬まで",d:["日高山系","日鷹山脈","日高山地"]},
+{k:"乗鞍岳",r:"のりくらだけ",lv:3,h:"長野・岐阜。バスで行ける3000m",d:["乗鞍峰","乘鞍岳","乗軟岳"]},
+{k:"妙高山",r:"みょうこうさん",lv:3,h:"新潟。越後富士とよばれる",d:["妙高岳","明高山","妙交山"]},
+{k:"雲仙岳",r:"うんぜんだけ",lv:3,h:"長崎。1990年噴火で有名",d:["雲山岳","雲仙峰","雲禅岳"]},
+{k:"開聞岳",r:"かいもんだけ",lv:3,h:"鹿児島。薩摩富士とよばれる",d:["開問岳","開聞峰","関聞岳"]},
+{k:"羊蹄山",r:"ようていざん",lv:3,h:"北海道。蝦夷富士とよばれる",d:["羊蹄岳","洋蹄山","羊締山"]},
+{k:"石鎚山",r:"いしづちさん",lv:3,h:"愛媛。西日本最高峰1982m",d:["石鉄山","石槌山","石鎚岳"]},
+{k:"剣山",r:"つるぎさん",lv:3,h:"徳島。四国第2位の高峰",d:["劔山","剱山","剣岳"]},
+{k:"九重山",r:"くじゅうさん",lv:3,h:"大分。九州本土最高峰",d:["九重岳","九十山","久重山"]},
+{k:"早池峰山",r:"はやちねさん",lv:3,h:"岩手。高山植物の宝庫",d:["早池嶺山","速池峰山","早地峰山"]},
+{k:"越後山脈",r:"えちごさんみゃく",lv:3,h:"新潟と関東を隔てる山脈",d:["越後山系","越前山脈","越語山脈"]},
+{k:"紀伊山地",r:"きいさんち",lv:3,h:"三重・奈良・和歌山にまたがる",d:["紀伊山系","記伊山地","紀位山地"]},
+{k:"関東山地",r:"かんとうさんち",lv:3,h:"東京・埼玉・山梨にまたがる",d:["関都山地","関東山系","関東山脈"]},
+],
+river:[
+{k:"淀川",r:"よどがわ",lv:1,h:"琵琶湖から大阪湾へ流れる",d:["澱川","淀河","淀流"]},
+{k:"荒川",r:"あらかわ",lv:1,h:"埼玉・東京を流れる",d:["荒河","荒皮","粗川"]},
+{k:"多摩川",r:"たまがわ",lv:1,h:"東京・神奈川の境を流れる",d:["多磨川","多摩河","他摩川"]},
+{k:"利根川",r:"とねがわ",lv:1,h:"関東。流域面積日本一",d:["利禰川","利根河","利根流"]},
+{k:"信濃川",r:"しなのがわ",lv:1,h:"日本で一番長い川（367km）",d:["信乃川","信濃河","信濃流"]},
+{k:"富士川",r:"ふじかわ",lv:1,h:"山梨・静岡。日本三大急流",d:["冨士川","富士河","富土川"]},
+{k:"石狩川",r:"いしかりがわ",lv:1,h:"北海道。3番目に長い川",d:["石刈川","岩狩川","石狩河"]},
+{k:"北上川",r:"きたかみがわ",lv:1,h:"岩手・宮城。東北最大の川",d:["北神川","北土川","北上河"]},
+{k:"吉野川",r:"よしのがわ",lv:1,h:"徳島。四国三郎とよばれる",d:["芳野川","善野川","吉野河"]},
+{k:"木曽川",r:"きそがわ",lv:1,h:"長野〜愛知・三重を流れる",d:["木祖川","木曾川","木曽河"]},
+{k:"長良川",r:"ながらがわ",lv:1,h:"岐阜。鵜飼で有名",d:["永良川","長頼川","長良河"]},
+{k:"大井川",r:"おおいがわ",lv:1,h:"静岡。SLで有名",d:["大居川","太井川","大位川"]},
+{k:"天竜川",r:"てんりゅうがわ",lv:2,h:"長野〜静岡。暴れ天竜",d:["天龍川","天竜河","天竜流"]},
+{k:"最上川",r:"もがみがわ",lv:2,h:"山形。日本三大急流のひとつ",d:["最神川","最上河","最上流"]},
+{k:"阿賀野川",r:"あがのがわ",lv:2,h:"新潟。福島から流れる",d:["阿我野川","阿賀野河","安賀野川"]},
+{k:"雄物川",r:"おものがわ",lv:2,h:"秋田。横手盆地を流れる",d:["雄物河","雌物川","雄者川"]},
+{k:"相模川",r:"さがみがわ",lv:2,h:"神奈川。山中湖が源流",d:["相摸川","相模河","想模川"]},
+{k:"揖斐川",r:"いびがわ",lv:2,h:"岐阜・三重。木曽三川のひとつ",d:["挿斐川","揖美川","揖斐河"]},
+{k:"紀の川",r:"きのかわ",lv:2,h:"和歌山。奈良から流れる",d:["木の川","記の川","紀乃川"]},
+{k:"大和川",r:"やまとがわ",lv:2,h:"奈良〜大阪を流れる",d:["大倭川","大和河","大祥川"]},
+{k:"旭川",r:"あさひがわ",lv:2,h:"岡山。後楽園のそばを流れる",d:["朝日川","旭河","旭皮"]},
+{k:"太田川",r:"おおたがわ",lv:2,h:"広島。デルタを形成",d:["大田川","太田河","太由川"]},
+{k:"庄川",r:"しょうがわ",lv:2,h:"富山。砺波平野を流れる",d:["荘川","庄河","荘河"]},
+{k:"神通川",r:"じんづうがわ",lv:2,h:"富山。岐阜から流れる",d:["神通河","神道川","紳通川"]},
+{k:"手取川",r:"てどりがわ",lv:2,h:"石川。白山から流れる急流",d:["手取河","手鳥川","手取流"]},
+{k:"遠賀川",r:"おんががわ",lv:2,h:"福岡。筑豊を流れる",d:["遠河川","遠賀河","還賀川"]},
+{k:"阿武隈川",r:"あぶくまがわ",lv:3,h:"福島・宮城を流れる大河",d:["阿布隈川","阿武隈河","阿武隈流"]},
+{k:"筑後川",r:"ちくごがわ",lv:3,h:"福岡・佐賀。筑紫次郎",d:["竺後川","筑後河","筑後流"]},
+{k:"四万十川",r:"しまんとがわ",lv:3,h:"高知。日本最後の清流",d:["四萬十川","四万十河","四卍十川"]},
+{k:"球磨川",r:"くまがわ",lv:3,h:"熊本。日本三大急流のひとつ",d:["球摩川","球馬川","球磨河"]},
+{k:"天塩川",r:"てしおがわ",lv:3,h:"北海道北部の長大な川",d:["天鹽川","天塩河","天塩流"]},
+{k:"江の川",r:"ごうのかわ",lv:3,h:"島根。中国地方最大の川",d:["巧の川","江の河","川の川"]},
+{k:"九頭竜川",r:"くずりゅうがわ",lv:3,h:"福井。九つの頭の竜の伝説",d:["九頭龍川","九頭竜河","玖頭竜川"]},
+{k:"仁淀川",r:"によどがわ",lv:3,h:"高知。仁淀ブルーで有名",d:["仁澱川","仁淀河","二淀川"]},
+{k:"米代川",r:"よねしろがわ",lv:3,h:"秋田北部を流れる",d:["米代河","米伐川","米城川"]},
+{k:"岩木川",r:"いわきがわ",lv:3,h:"青森。津軽平野を流れる",d:["岩城川","岩木河","巌木川"]},
+{k:"十勝川",r:"とかちがわ",lv:3,h:"北海道。十勝平野を流れる",d:["十勝河","士勝川","十勝流"]},
+{k:"釧路川",r:"くしろがわ",lv:3,h:"北海道。釧路湿原を流れる",d:["釧路河","鉤路川","釧露川"]},
+{k:"大淀川",r:"おおよどがわ",lv:3,h:"宮崎。宮崎平野を流れる",d:["大澱川","大淀河","太淀川"]},
+{k:"川内川",r:"せんだいがわ",lv:3,h:"鹿児島。薩摩を流れる",d:["川内河","河内川","川内流"]},
+{k:"熊野川",r:"くまのがわ",lv:3,h:"三重・和歌山。熊野古道のそば",d:["熊野河","隈野川","能野川"]},
+{k:"高梁川",r:"たかはしがわ",lv:3,h:"岡山西部を流れる",d:["高橋川","高梁河","高架川"]},
+{k:"那珂川",r:"なかがわ",lv:3,h:"栃木・茨城。鮎が有名",d:["那加川","那珂河","名珂川"]},
+{k:"白川",r:"しらかわ",lv:3,h:"熊本市内を流れる",d:["白河","臼川","白皮"]},
+{k:"物部川",r:"ものべがわ",lv:3,h:"高知中部を流れる清流",d:["物部河","物辺川","者部川"]},
+{k:"円山川",r:"まるやまがわ",lv:3,h:"兵庫北部。コウノトリで有名",d:["丸山川","円山河","圓山川"]},
+{k:"鬼怒川",r:"きぬがわ",lv:2,h:"栃木・茨城。温泉地で有名",d:["鬼怒河","奇怒川","鬼奴川"]},
+],
+plain:[
+{k:"関東平野",r:"かんとうへいや",lv:1,h:"日本最大の平野",d:["関都平野","関東平原","関東平地"]},
+{k:"石狩平野",r:"いしかりへいや",lv:1,h:"北海道最大。札幌がある",d:["石刈平野","岩狩平野","石狩平地"]},
+{k:"越後平野",r:"えちごへいや",lv:1,h:"新潟。信濃川が流れる",d:["越前平野","越後平地","越語平野"]},
+{k:"濃尾平野",r:"のうびへいや",lv:1,h:"愛知・岐阜。木曽三川が流れる",d:["農尾平野","濃美平野","濃尾平地"]},
+{k:"十勝平野",r:"とかちへいや",lv:1,h:"北海道東部の大農業地帯",d:["士勝平野","十勝平地","十勝平原"]},
+{k:"仙台平野",r:"せんだいへいや",lv:1,h:"宮城。東北の中心都市",d:["千代平野","仙台平地","先台平野"]},
+{k:"筑紫平野",r:"ちくしへいや",lv:1,h:"福岡・佐賀。九州最大の平野",d:["筑子平野","竺紫平野","筑紫平地"]},
+{k:"大阪平野",r:"おおさかへいや",lv:1,h:"大阪。淀川デルタに広がる",d:["大坂平野","太阪平野","大阪平地"]},
+{k:"高知平野",r:"こうちへいや",lv:1,h:"高知。ハウス栽培が盛ん",d:["高智平野","高地平野","高知平地"]},
+{k:"甲府盆地",r:"こうふぼんち",lv:1,h:"山梨。ぶどう・ワインの産地",d:["甲甫盆地","甲府窪地","甲府凹地"]},
+{k:"奈良盆地",r:"ならぼんち",lv:1,h:"奈良県中央部。古都が栄えた",d:["余良盆地","奈邑盆地","奈良窪地"]},
+{k:"松本盆地",r:"まつもとぼんち",lv:1,h:"長野西部。松本城がある",d:["松元盆地","松木盆地","松本窪地"]},
+{k:"庄内平野",r:"しょうないへいや",lv:2,h:"山形西部の米どころ",d:["荘内平野","庄内平地","荘奈平野"]},
+{k:"讃岐平野",r:"さぬきへいや",lv:2,h:"香川。ため池が多い",d:["賛岐平野","讃岐平地","讃紀平野"]},
+{k:"津軽平野",r:"つがるへいや",lv:2,h:"青森。リンゴ栽培が盛ん",d:["津刈平野","津軽平地","津経平野"]},
+{k:"秋田平野",r:"あきたへいや",lv:2,h:"秋田。雄物川が流れる",d:["秋畑平野","秋田平地","秋甲平野"]},
+{k:"富山平野",r:"とやまへいや",lv:2,h:"富山。神通川が流れる",d:["冨山平野","富山平地","宮山平野"]},
+{k:"岡山平野",r:"おかやまへいや",lv:2,h:"岡山。干拓でできた土地",d:["罔山平野","岡山平地","剛山平野"]},
+{k:"宮崎平野",r:"みやざきへいや",lv:2,h:"宮崎。促成栽培で有名",d:["宮埼平野","宮崎平地","官崎平野"]},
+{k:"広島平野",r:"ひろしまへいや",lv:2,h:"広島。太田川デルタ",d:["広嶋平野","広島平地","拡島平野"]},
+{k:"山形盆地",r:"やまがたぼんち",lv:2,h:"山形。さくらんぼ栽培",d:["山型盆地","山刑盆地","山形窪地"]},
+{k:"会津盆地",r:"あいづぼんち",lv:2,h:"福島西部。米どころ",d:["会津窪地","合津盆地","会都盆地"]},
+{k:"福島盆地",r:"ふくしまぼんち",lv:2,h:"福島。桃の産地",d:["福嶋盆地","祉島盆地","福島窪地"]},
+{k:"長野盆地",r:"ながのぼんち",lv:2,h:"長野。善光寺平ともいう",d:["張野盆地","長埜盆地","長野窪地"]},
+{k:"京都盆地",r:"きょうとぼんち",lv:2,h:"京都。三方を山に囲まれる",d:["亰都盆地","京掌盆地","京都窪地"]},
+{k:"横手盆地",r:"よこてぼんち",lv:2,h:"秋田内陸部。かまくらで有名",d:["横才盆地","横手窪地","横出盆地"]},
+{k:"北上盆地",r:"きたかみぼんち",lv:2,h:"岩手。北上川沿い",d:["北神盆地","北上窪地","北土盆地"]},
+{k:"上川盆地",r:"かみかわぼんち",lv:2,h:"北海道。旭川市がある",d:["上河盆地","上川窪地","神川盆地"]},
+{k:"諏訪盆地",r:"すわぼんち",lv:3,h:"長野。諏訪湖がある",d:["須和盆地","諏訪窪地","諏話盆地"]},
+{k:"近江盆地",r:"おうみぼんち",lv:3,h:"滋賀。琵琶湖を含む地域",d:["近美盆地","近江窪地","遠江盆地"]},
+{k:"佐賀平野",r:"さがへいや",lv:3,h:"佐賀。有明海に面する",d:["左賀平野","佐宝平野","佐賀平地"]},
+{k:"熊本平野",r:"くまもとへいや",lv:3,h:"熊本。白川が流れる",d:["態本平野","熊末平野","熊本平地"]},
+{k:"八代平野",r:"やつしろへいや",lv:3,h:"熊本南部。い草の産地",d:["八代平地","八世平野","八伐平野"]},
+{k:"釧路平野",r:"くしろへいや",lv:3,h:"北海道。釧路湿原がある",d:["鉤路平野","釧路平地","釧露平野"]},
+{k:"都城盆地",r:"みやこのじょうぼんち",lv:3,h:"宮崎南部。畜産が盛ん",d:["都成盆地","都城窪地","宮城盆地"]},
+{k:"金沢平野",r:"かなざわへいや",lv:3,h:"石川。犀川・浅野川が流れる",d:["金澤平野","金沢平地","金択平野"]},
+{k:"福井平野",r:"ふくいへいや",lv:3,h:"福井。九頭竜川が流れる",d:["祉井平野","福井平地","福丼平野"]},
+{k:"播磨平野",r:"はりまへいや",lv:3,h:"兵庫南西部の平野",d:["播摩平野","播磨平地","潘磨平野"]},
+{k:"郡山盆地",r:"こおりやまぼんち",lv:3,h:"福島中部。交通の要所",d:["群山盆地","郡山窪地","郡出盆地"]},
+{k:"出雲平野",r:"いずもへいや",lv:2,h:"島根。斐伊川が流れる",d:["出雲平地","出曇平野","出雲平原"]},
+{k:"函館平野",r:"はこだてへいや",lv:2,h:"北海道南部。函館市がある",d:["函舘平野","函館平地","函館平原"]},
+{k:"静岡平野",r:"しずおかへいや",lv:2,h:"静岡。安倍川が流れる",d:["静罔平野","清岡平野","静岡平地"]},
+{k:"能代平野",r:"のしろへいや",lv:3,h:"秋田北部。米代川が流れる",d:["能城平野","能代平地","農代平野"]},
+{k:"新庄盆地",r:"しんじょうぼんち",lv:3,h:"山形北部。最上川が流れる",d:["新荘盆地","新庄窪地","新生盆地"]},
+{k:"上田盆地",r:"うえだぼんち",lv:3,h:"長野東部。千曲川が流れる",d:["上田窪地","植田盆地","上由盆地"]},
+{k:"伊那盆地",r:"いなぼんち",lv:3,h:"長野南部。天竜川が流れる",d:["伊奈盆地","伊那窪地","位那盆地"]},
+{k:"米沢盆地",r:"よねざわぼんち",lv:3,h:"山形南部。上杉氏の城下町",d:["米澤盆地","米沢窪地","米択盆地"]},
+],
+};
+
+const REGIONS=["全国","北海道地方","東北地方","関東地方","中部地方","近畿地方","中国地方","四国地方","九州・沖縄地方"];
+const RICONS={"全国":"🗾","北海道地方":"🏔️","東北地方":"⛄","関東地方":"🗼","中部地方":"🏔️","近畿地方":"⛩️","中国地方":"🌊","四国地方":"🌀","九州・沖縄地方":"🌺"};
+const CAT_LABEL={prefecture:"都道府県",mountain:"山・山脈",river:"川・河川",plain:"平野・盆地"};
+const MODE_LABEL={kanji:"漢字選択",reading:"読み",flash:"フラッシュ"};
+
+/** @type {{ score:number, qi:number, combo:number, maxCombo:number, alt:number, level:number, cat:string, mode:string, region:string, questions:Array, wrongs:Array, flashOk:number, startTime:number|null, isPlaying:boolean }} */
+const GS={score:0,points:0,qi:0,combo:0,maxCombo:0,alt:0,level:1,cat:'',mode:'',region:'',questions:[],wrongs:[],flashOk:0,startTime:null,isPlaying:false};
+
+const LS_KEY='kanji_dojo_geo_v2';
+function ld(){try{return JSON.parse(localStorage.getItem(LS_KEY))||{tc:0,ta:0,wm:{},ms:{},qh:{},totalAlt:0};}catch{return{tc:0,ta:0,wm:{},ms:{},qh:{},totalAlt:0};}}
+function sd(d){localStorage.setItem(LS_KEY,JSON.stringify(d));}
+function getAcc(key){const d=ld(),q=d.qh[key];return q&&q.a>0?Math.round(q.c/q.a*100):-1;}
+function recAcc(key,ok){const d=ld();if(!d.qh)d.qh={};if(!d.qh[key])d.qh[key]={c:0,a:0};d.qh[key].a++;if(ok)d.qh[key].c++;sd(d);}
+
+// Score calculation (派手に貯まるポイント)
+function calcPoints(correct,combo){
+  if(!correct)return 0;
+  return 10+Math.min(combo*5,50);
+}
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function goHome(){show('home');updateHome();GS.isPlaying=false;notifyState('completed');}
+
+function updateHome(){
+  const d=ld();
+  document.getElementById('h-tc').textContent=d.tc||0;
+  document.getElementById('h-acc').textContent=(d.ta||0)>0?Math.round((d.tc||0)/(d.ta||0)*100)+'%':'—';
+  const wm=d.wm||{},wk=Object.keys(wm);
+  document.getElementById('h-wc').textContent=wk.length;
+  const tw=document.getElementById('h-weak');
+  const top=wk.sort((a,b)=>wm[b]-wm[a]).slice(0,12);
+  tw.innerHTML=top.length?top.map(k=>`<span class="weak-tag">${k} <small style="opacity:.6">×${wm[k]}</small></span>`).join(''):'<span class="weak-empty">まだ記録なし。問題をといてみよう！</span>';
+  ['prefecture','mountain','river','plain'].forEach(c=>{
+    const items=ITEMS[c],total=items.length,mastered=items.filter(it=>(d.ms||{})[it.k]).length;
+    const pb=document.getElementById('pb-'+c);
+    if(pb)pb.style.width=(mastered/total*100).toFixed(1)+'%';
+  });
+  // ALT display
+  const altEl=document.getElementById('alt-display'),altNum=document.getElementById('alt-num');
+  if((d.totalAlt||0)>0){altEl.style.display='';altNum.textContent=d.totalAlt;}else{altEl.style.display='none';}
+}
+
+function selectCat(c){
+  GS.cat=c;
+  document.getElementById('mode-title').textContent=CAT_LABEL[c];
+  document.getElementById('mode-sub').textContent=`全${ITEMS[c].length}問 ─ モードを選ぼう`;
+  show('mode-screen');
+}
+function selectMode(m){
+  GS.mode=m;
+  if(GS.cat==='prefecture'){buildRegions();show('region-screen');}
+  else{GS.region='';buildLevels();show('level-screen');}
+}
+function buildRegions(){
+  document.getElementById('region-grid').innerHTML=REGIONS.map(r=>{
+    const cnt=r==='全国'?ITEMS.prefecture.length:ITEMS.prefecture.filter(i=>i.rg===r).length;
+    return`<div class="region-card card${r==='全国'?' all':''}" onclick="selectRegion('${r}')"><span class="region-icon">${RICONS[r]||'📍'}</span><div><div class="region-name">${r}</div><div class="region-count">${cnt}問</div></div></div>`;
+  }).join('');
+}
+function selectRegion(r){GS.region=r;buildLevels();show('level-screen');}
+function goBackFromLevel(){if(GS.cat==='prefecture')show('region-screen');else show('mode-screen');}
+
+function filteredItems(){
+  let items=ITEMS[GS.cat]||[];
+  if(GS.cat==='prefecture'&&GS.region&&GS.region!=='全国')items=items.filter(i=>i.rg===GS.region);
+  return items;
+}
+function buildLevels(){
+  const items=filteredItems(),d=ld();
+  document.getElementById('level-title').textContent=CAT_LABEL[GS.cat]+(GS.region&&GS.region!=='全国'?' / '+GS.region:'');
+  document.getElementById('level-sub').textContent=MODE_LABEL[GS.mode]+'モード';
+  [1,2,3].forEach(lv=>document.getElementById('lv'+lv+'-count').textContent=items.filter(i=>i.lv===lv).length+'問');
+  document.getElementById('weak-lv').textContent=items.filter(it=>(d.wm||{})[it.k]).length+'問';
+  document.getElementById('all-lv').textContent=items.length+'問';
+}
+
+function startGame(lv){
+  GS.level=lv;GS.wrongs=[];GS.score=0;GS.points=0;GS.qi=0;GS.combo=0;GS.maxCombo=0;GS.alt=0;GS.flashOk=0;GS.isPlaying=true;GS.startTime=Date.now();
+  const d=ld();let pool=filteredItems();
+  if(lv===0){pool=pool.filter(it=>(d.wm||{})[it.k]);if(!pool.length){alert('苦手リストがまだないよ！まず問題をといてみよう。');return;}}
+  else if(lv>0){pool=pool.filter(i=>i.lv===lv);if(!pool.length){alert('このレベルの問題がないよ。');return;}}
+  GS.questions=shuffle(pool);
+  notifyState('started');
+  if(GS.mode==='flash'){show('flash-screen');renderFlash();}
+  else{show('quiz-screen');renderQ();}
+}
+function retryWrong(){
+  if(!GS.wrongs.length){goHome();return;}
+  const wk=GS.wrongs.map(w=>w.k);
+  GS.questions=shuffle(Object.values(ITEMS).flat().filter(it=>wk.includes(it.k)));
+  GS.qi=0;GS.score=0;GS.points=0;GS.wrongs=[];GS.combo=0;GS.maxCombo=0;GS.alt=0;GS.flashOk=0;GS.startTime=Date.now();
+  if(GS.mode==='flash'){show('flash-screen');renderFlash();}
+  else{show('quiz-screen');renderQ();}
+}
+
+/* ── QUIZ ── */
+function renderQ(){
+  const q=GS.questions[GS.qi],total=GS.questions.length;
+  document.getElementById('q-cur').textContent=`問${GS.qi+1}`;
+  document.getElementById('q-tot').textContent=`/ ${total}問`;
+  document.getElementById('q-score').textContent=`${GS.points}pt`;
+  document.getElementById('q-prog').style.width=(GS.qi/total*100)+'%';
+  document.getElementById('q-cat').textContent=CAT_LABEL[GS.cat]+(q.rg?' / '+q.rg:'');
+  const accKey=q.k+'_'+(GS.mode==='reading'?'r':'k');
+  const acc=getAcc(accKey);
+  document.getElementById('q-acc').textContent=acc>=0?`この問題の正答率：${acc}%`:'';
+  const comboEl=document.getElementById('q-combo');
+  if(GS.combo>=2){comboEl.style.display='';comboEl.textContent=`🔥 ${GS.combo}コンボ！`;}else{comboEl.style.display='none';}
+
+  if(GS.mode==='reading'){
+    document.getElementById('q-mode-tag').className='q-mode-tag read-tag';
+    document.getElementById('q-mode-tag').textContent='📖 読みモード';
+    document.getElementById('q-main').textContent=q.k;
+    document.getElementById('q-hint').textContent=q.h;
+    const pool=ITEMS[GS.cat].filter(it=>it.r!==q.r);
+    const dummies=shuffle(pool).slice(0,3).map(it=>it.r);
+    const opts=shuffle([q.r,...dummies]);
+    document.getElementById('choices').innerHTML=opts.map(c=>`<button class="choice" onclick="answer(this,'${esc(c)}','${esc(q.r)}')">${c}</button>`).join('');
+  }else{
+    document.getElementById('q-mode-tag').className='q-mode-tag kanji-tag';
+    document.getElementById('q-mode-tag').textContent='✍️ 漢字選択モード';
+    document.getElementById('q-main').textContent=q.r;
+    document.getElementById('q-hint').textContent=q.h;
+    const opts=shuffle([q.k,...q.d]);
+    document.getElementById('choices').innerHTML=opts.map(c=>`<button class="choice" onclick="answer(this,'${esc(c)}','${esc(q.k)}')">${c}</button>`).join('');
+  }
+  const card=document.getElementById('q-card');card.style.animation='none';card.offsetHeight;card.style.animation='popIn .25s ease';
+}
+function esc(s){return s.replace(/'/g,"\\'");}
+
+function answer(btn,chosen,correct){
+  document.querySelectorAll('.choice').forEach(b=>b.disabled=true);
+  const d=ld(),q=GS.questions[GS.qi];
+  const accKey=q.k+'_'+(GS.mode==='reading'?'r':'k');
+  if(chosen===correct){
+    btn.classList.add('correct');GS.score++;GS.combo++;
+    if(GS.combo>GS.maxCombo)GS.maxCombo=GS.combo;
+    GS.points+=calcPoints(true,GS.combo);
+    d.tc=(d.tc||0)+1;d.ta=(d.ta||0)+1;
+    if(d.wm&&d.wm[q.k]){d.wm[q.k]--;if(d.wm[q.k]<=0)delete d.wm[q.k];}
+    if(!d.ms)d.ms={};d.ms[q.k]=true;sd(d);
+    recAcc(accKey,true);
+    document.getElementById('q-score').textContent=`${GS.points}pt`;
+    setTimeout(()=>nextQ(),600);
+  }else{
+    btn.classList.add('wrong');GS.combo=0;
+    document.querySelectorAll('.choice').forEach(b=>{if(b.textContent.trim()===correct)b.classList.add('reveal');});
+    d.ta=(d.ta||0)+1;if(!d.wm)d.wm={};d.wm[q.k]=(d.wm[q.k]||0)+1;
+    if(d.ms)delete d.ms[q.k];sd(d);
+    recAcc(accKey,false);
+    document.getElementById('q-score').textContent=`${GS.points}pt`;
+    GS.wrongs.push({k:q.k,r:q.r,h:q.h});
+    setTimeout(()=>showReview(q),700);
+  }
+}
+function showReview(q){
+  document.getElementById('rv-kana').textContent=q.r;
+  document.getElementById('rv-kanji').textContent=q.k;
+  document.getElementById('rv-hint').textContent=q.h;
+  document.getElementById('review-overlay').classList.add('show');
+}
+function closeReview(){document.getElementById('review-overlay').classList.remove('show');nextQ();}
+function nextQ(){GS.qi++;if(GS.qi>=GS.questions.length)showResult();else renderQ();}
+
+/* ── FLASH ── */
+function renderFlash(){
+  const q=GS.questions[GS.qi],total=GS.questions.length;
+  document.getElementById('fl-counter').textContent=`${GS.qi+1} / ${total}`;
+  document.getElementById('fl-score').textContent=`覚えた: ${GS.flashOk}`;
+  document.getElementById('fl-kana').textContent=q.r;
+  document.getElementById('fl-kanji').style.display='none';
+  document.getElementById('fl-kanji').textContent=q.k;
+  document.getElementById('fl-hint').textContent=q.h;
+  document.getElementById('fl-tap').style.display='';
+  document.getElementById('fl-btns').style.display='none';
+  const accKey=q.k+'_f',acc=getAcc(accKey);
+  document.getElementById('fl-acc').textContent=acc>=0?`正答率：${acc}%`:'';
+}
+function revealFlash(){
+  document.getElementById('fl-kanji').style.display='';
+  document.getElementById('fl-tap').style.display='none';
+  document.getElementById('fl-btns').style.display='';
+}
+function flashAnswer(ok){
+  const q=GS.questions[GS.qi],d=ld(),accKey=q.k+'_f';
+  recAcc(accKey,ok);
+  if(ok){
+    GS.flashOk++;GS.combo++;if(GS.combo>GS.maxCombo)GS.maxCombo=GS.combo;
+    GS.points+=calcPoints(true,GS.combo);
+    d.tc=(d.tc||0)+1;d.ta=(d.ta||0)+1;
+    if(d.wm&&d.wm[q.k]){d.wm[q.k]--;if(d.wm[q.k]<=0)delete d.wm[q.k];}
+    if(!d.ms)d.ms={};d.ms[q.k]=true;
+  }else{
+    GS.combo=0;d.ta=(d.ta||0)+1;
+    if(!d.wm)d.wm={};d.wm[q.k]=(d.wm[q.k]||0)+1;
+    if(d.ms)delete d.ms[q.k];
+    GS.wrongs.push({k:q.k,r:q.r,h:q.h});
+  }
+  sd(d);GS.score=GS.flashOk;GS.qi++;
+  if(GS.qi>=GS.questions.length)showResult();else renderFlash();
+}
+
+/* ── RESULT ── */
+function showResult(){
+  GS.isPlaying=false;
+  const total=GS.questions.length,pct=total>0?Math.round(GS.score/total*100):0;
+  const timeSec=GS.startTime?((Date.now()-GS.startTime)/1000).toFixed(1):0;
+  // Bonus points
+  if(pct===100)GS.points+=100; // perfect bonus
+  GS.points+=50; // stage clear bonus
+  // ALT = score points / 100
+  GS.alt=Math.round(GS.points)/100;
+  // Save ALT (round to 2 decimal)
+  GS.alt=Math.round(GS.alt*100)/100;
+  const d=ld();d.totalAlt=Math.round(((d.totalAlt||0)+GS.alt)*100)/100;sd(d);
+
+  show('result-screen');
+  document.getElementById('sc-num').textContent=GS.score;
+  document.getElementById('sc-denom').textContent=`/ ${total}問`;
+  const color=pct>=80?'var(--success)':pct>=50?'var(--accent)':'var(--danger)';
+  document.getElementById('sc-pct').textContent=pct+'%';
+  document.getElementById('sc-pct').style.color=color;
+  const sr=document.getElementById('sr-fill');sr.style.stroke=color;sr.style.strokeDashoffset='365';
+  setTimeout(()=>{sr.style.strokeDashoffset=(365*(1-pct/100)).toFixed(0);},80);
+  document.getElementById('res-title').textContent=pct===100?'🎉 完璧！':pct>=80?'✨ よくできた！':pct>=50?'💪 もう少し！':'📖 復習しよう';
+  document.getElementById('res-sub').textContent=`${CAT_LABEL[GS.cat]}${GS.region&&GS.region!=='全国'?' / '+GS.region:''} ／ ${MODE_LABEL[GS.mode]}モード`;
+
+  // Badges
+  let badges=`<span class="badge badge-alt">🪙 +${GS.alt} ALT</span><span class="badge" style="background:#fff0ec;color:var(--primary)">🏆 ${GS.points}pt</span>`;
+  if(GS.maxCombo>=2)badges+=`<span class="badge badge-combo">🔥 最大${GS.maxCombo}コンボ</span>`;
+  badges+=`<span class="badge badge-acc">📊 正答率 ${pct}%</span>`;
+  document.getElementById('res-badges').innerHTML=badges;
+
+  document.getElementById('res-perfect-wrap').innerHTML=pct===100?'<div class="res-perfect" style="text-align:center">🏆 パーフェクト！ +100ptボーナス</div>':'';
+
+  const ws=document.getElementById('wrong-sec'),wl=document.getElementById('wrong-list');
+  if(!GS.wrongs.length){ws.style.display='none';}
+  else{ws.style.display='';wl.innerHTML=GS.wrongs.map(w=>`<div class="res-wrong-item"><span>${w.k}</span><small style="opacity:.6">${w.r}</small></div>`).join('');}
+  document.getElementById('retry-btn').style.display=GS.wrongs.length?'':'none';
+
+  // Update ALT display
+  updateHome();
+
+  // postMessage to TRAIL Game Pro
+  notifyScore(pct,timeSec);
+  notifyState('completed');
+}
+
+/* ── TRAIL Game Pro integration ── */
+function notifyState(state){
+  try{window.parent.postMessage({type:"GAME_STATE",payload:{state}},"*");}catch(e){}
+}
+function notifyScore(pct,time){
+  try{
+    const accuracy=pct/100;
+    window.parent.postMessage({type:"GAME_SCORE",payload:{
+      gameId:"kanji-dojo-geography",
+      odai:CAT_LABEL[GS.cat]+(GS.region&&GS.region!=='全国'?'/'+GS.region:''),
+      score:GS.points,alt:GS.alt,combo:GS.maxCombo,accuracy,time:parseFloat(time),
+      details:{mode:GS.mode,level:GS.level,total:GS.questions.length,wrongs:GS.wrongs.map(w=>w.k)}
+    }},"*");
+  }catch(e){}
+}
+// Listen for player info from TRAIL Game Pro
+window.addEventListener("message",(e)=>{if(e.data&&e.data.type==="PLAYER_INFO"){/* future use */}});
+
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+function confirmQuit(){if(confirm('途中でやめる？'))goHome();}
+
+window.addEventListener('load',()=>{updateHome();});
+</script>
+</body></html>
